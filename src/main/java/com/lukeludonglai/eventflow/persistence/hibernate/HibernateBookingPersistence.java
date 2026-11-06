@@ -7,7 +7,9 @@ import com.lukeludonglai.eventflow.repository.hibernate.HibernateBookingReposito
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public class HibernateBookingPersistence implements BookingPersistence {
 
     private final EntityManagerFactory emf;

@@ -42,7 +42,7 @@ public class JpaEntityManagerFactory {
 
         properties.put(
                 "hibernate.show_sql",
-                "true"
+                "false"
         );
 
         properties.put(

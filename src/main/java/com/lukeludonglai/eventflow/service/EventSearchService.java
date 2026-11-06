@@ -4,12 +4,14 @@ import com.lukeludonglai.eventflow.domain.Event;
 import com.lukeludonglai.eventflow.repository.EventRepository;
 import com.lukeludonglai.eventflow.search.EventSearchCriteria;
 import com.lukeludonglai.eventflow.search.EventSort;
+import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
+@Service
 public class EventSearchService {
     private final EventRepository eventRepository;
 

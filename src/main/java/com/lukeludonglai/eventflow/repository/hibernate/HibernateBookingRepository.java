@@ -6,14 +6,17 @@ import com.lukeludonglai.eventflow.repository.BookingRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public class HibernateBookingRepository implements BookingRepository {
 
     public final EntityManagerFactory emf;
+
 
     public HibernateBookingRepository(EntityManagerFactory emf){
         this.emf = emf;

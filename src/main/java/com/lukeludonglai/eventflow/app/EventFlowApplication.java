@@ -1,5 +1,6 @@
 package com.lukeludonglai.eventflow.app;
 
+import com.lukeludonglai.eventflow.AppConfig;
 import com.lukeludonglai.eventflow.cli.EventFlowCli;
 import com.lukeludonglai.eventflow.database.JpaEntityManagerFactory;
 import com.lukeludonglai.eventflow.domain.Event;
@@ -18,6 +19,7 @@ import com.lukeludonglai.eventflow.service.BookingService;
 import com.lukeludonglai.eventflow.service.EventSearchService;
 import com.lukeludonglai.eventflow.service.SalesReportService;
 import jakarta.persistence.EntityManagerFactory;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -29,46 +31,42 @@ import java.util.Scanner;
 public class EventFlowApplication {
 
     public static void main(String[] args) throws Exception{
-        EntityManagerFactory emf = JpaEntityManagerFactory.create();
+        try (var context =
+                new AnnotationConfigApplicationContext(AppConfig.class)) {
+            EventRepository eventRepository =
+                    context.getBean(EventRepository.class);
 
-        EventRepository eventRepository = new HibernateEventRepository(emf);
-        BookingRepository bookingRepository = new HibernateBookingRepository(emf);
-        BookingPersistence bookingPersistence = new HibernateBookingPersistence(emf);
-        PricingPolicy pricingPolicy = new StandardPricingPolicy();
-        Clock clock = Clock.systemUTC();
+            BookingRepository bookingRepository =
+                    context.getBean(BookingRepository.class);
 
-        BookingService bookingService =
-                new BookingService(
-                        eventRepository,
-                        bookingRepository,
-                        pricingPolicy,
-                        clock,
-                        bookingPersistence
-                );
+            BookingPersistence bookingPersistence =
+                    context.getBean(BookingPersistence.class);
 
-        EventSearchService eventSearchService =
-                new EventSearchService(
-                        eventRepository
-                );
+            BookingService bookingService =
+                    context.getBean(BookingService.class);
 
-        SalesReportService salesReportService =
-                new SalesReportService(
-                        bookingRepository,
-                        eventRepository
-                );
+            EventSearchService eventSearchService =
+                    context.getBean(EventSearchService.class);
 
-        loadDemoData(eventRepository, clock);
+            SalesReportService salesReportService =
+                    context.getBean(SalesReportService.class);
 
-        Scanner scanner = new Scanner(System.in);
+            Clock clock = context.getBean(Clock.class);
 
-        EventFlowCli cli = new EventFlowCli(
-                eventSearchService,
-                bookingService,
-                salesReportService,
-                scanner
-                );
+            loadDemoData(eventRepository, clock);
 
-        cli.run();
+            Scanner scanner = new Scanner(System.in);
+
+            EventFlowCli cli = new EventFlowCli(
+                    eventSearchService,
+                    bookingService,
+                    salesReportService,
+                    scanner
+            );
+
+            cli.run();
+
+        }
     }
 
     private static void loadDemoData(

@@ -1,7 +1,10 @@
 package com.lukeludonglai.eventflow;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
+import com.lukeludonglai.eventflow.service.EventTimeService;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 public class SpringEntryPoint {
@@ -11,10 +14,12 @@ public class SpringEntryPoint {
         try (var context =
                      new AnnotationConfigApplicationContext(AppConfig.class)) {
 
-            Clock clock = context.getBean(Clock.class);
+            EventTimeService service = context.getBean(EventTimeService.class);
 
-            System.out.println("Spring Container started!");
-            System.out.println("Current time: " + clock.instant());
+            Instant tom = Instant.now().plus(1, ChronoUnit.DAYS);
+
+
+            System.out.println(service.isUpcoming(tom));
         }
     }
 }

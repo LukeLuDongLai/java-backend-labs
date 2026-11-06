@@ -14,6 +14,9 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.stereotype.Service;
+
+@Service
 public class BookingService {
     private final EventRepository eventRepository;
     private final BookingRepository bookingRepository;

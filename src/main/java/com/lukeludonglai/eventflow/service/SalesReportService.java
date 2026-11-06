@@ -8,12 +8,14 @@ import com.lukeludonglai.eventflow.exception.EventNotFoundException;
 import com.lukeludonglai.eventflow.report.EventSalesSummary;
 import com.lukeludonglai.eventflow.repository.BookingRepository;
 import com.lukeludonglai.eventflow.repository.EventRepository;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
 // for statistics
+@Service
 public class SalesReportService {
     private final BookingRepository bookingRepository;
     private final EventRepository eventRepository;

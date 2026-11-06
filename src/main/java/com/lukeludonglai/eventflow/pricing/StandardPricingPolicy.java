@@ -1,11 +1,13 @@
 package com.lukeludonglai.eventflow.pricing;
 
 import com.lukeludonglai.eventflow.domain.Event;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 
+@Component
 public class StandardPricingPolicy implements PricingPolicy{
     private static final BigDecimal EARLY_BOOKING_DISCOUNT = new BigDecimal("0.10") ;
     private static final BigDecimal GROUP_DISCOUNT = new BigDecimal("0.08");
