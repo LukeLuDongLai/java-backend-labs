@@ -1,12 +1,10 @@
 package com.lukeludonglai.eventflow.repository;
-import com.lukeludonglai.eventflow.domain.Booking;
 
-import java.util.List;
-import java.util.Optional;
+import com.lukeludonglai.eventflow.domain.Booking;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.UUID;
 
-public interface BookingRepository {
-    Booking save(Booking booking);
-    Optional<Booking> findById(UUID id);
-    List<Booking> findAll();
+public interface BookingRepository
+        extends JpaRepository<Booking, UUID> {
 }

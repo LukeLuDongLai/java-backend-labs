@@ -4,12 +4,14 @@ import com.lukeludonglai.eventflow.domain.Event;
 import com.lukeludonglai.eventflow.repository.EventRepository;
 import com.lukeludonglai.eventflow.search.EventSearchCriteria;
 import com.lukeludonglai.eventflow.search.EventSort;
+import com.lukeludonglai.eventflow.search.EventSpecifications;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
-import java.util.stream.Stream;
 
+@Service
 public class EventSearchService {
     private final EventRepository eventRepository;
 
@@ -22,58 +24,52 @@ public class EventSearchService {
             throw new IllegalArgumentException("Search criteria must not be null");
         }
 
-        Stream<Event> eventStream = eventRepository.findAll().stream()
-                .filter(Event::isPublished);
+        Specification<Event> spec = EventSpecifications.published();
 
-        if (criteria.keyword() != null){
-            String keyword = criteria.keyword().strip().toLowerCase(Locale.ROOT);
-            eventStream = eventStream.filter(event ->
-                                                    event.getTitle().toLowerCase()
-                                                    .contains(keyword));
+        if (criteria.keyword() != null && !criteria.keyword().isBlank()){
+            spec = spec.and(EventSpecifications.titleContains(criteria.keyword()));
         }
 
         if (criteria.category() != null){
-            eventStream = eventStream.filter(event ->
-                                            event.getCategory() == criteria.category());
+            spec = spec.and(EventSpecifications.hasCategory(criteria.category()));
         }
 
         if (criteria.from() != null){
-            eventStream = eventStream.filter(event ->
-                                            !event.getStartsAt().isBefore(criteria.from()));
+            spec = spec.and(EventSpecifications.startsFrom(criteria.from()));
         }
 
         if (criteria.to() != null){
-            eventStream = eventStream.filter(event ->
-                                            !event.getStartsAt().isAfter(criteria.to()));
+            spec = spec.and(EventSpecifications.startsTo(criteria.to()));
         }
 
         if (criteria.maxPrice() != null){
-            eventStream = eventStream.filter(event ->
-                                            event.getUnitPrice().compareTo(criteria.maxPrice()) <= 0);
+            spec = spec.and(EventSpecifications.priceAtMost(criteria.maxPrice()));
         }
 
-        eventStream = eventStream.sorted(getComparator(criteria.sort()));
-
-        return eventStream.toList();
+        return eventRepository.findAll(spec, getSort(criteria.sort()));
     }
 
-    private Comparator<Event> getComparator(EventSort sort){
+    private Sort getSort(EventSort sort){
         if (sort == null){
             sort = EventSort.DATE_DESC;
         }
-        return switch (sort){
-            case DATE_ASC ->
-                    Comparator.comparing(Event::getStartsAt)
-                            .thenComparing(Event::getTitle);
-            case DATE_DESC ->
-                    Comparator.comparing(Event::getStartsAt).reversed()
-                            .thenComparing(Event::getTitle);
-            case PRICE_ASC ->
-                    Comparator.comparing(Event::getUnitPrice)
-                            .thenComparing(Event::getTitle);
-            case PRICE_DESC ->
-                    Comparator.comparing(Event::getUnitPrice).reversed()
-                            .thenComparing(Event::getTitle);
+        return switch (sort) {
+            case DATE_ASC -> Sort.by(
+                    Sort.Order.asc("startsAt"),
+                    Sort.Order.asc("title")
+            );
+            case DATE_DESC -> Sort.by(
+                    Sort.Order.desc("startsAt"),
+                    Sort.Order.asc("title")
+            );
+            case PRICE_ASC -> Sort.by(
+                    Sort.Order.asc("unitPrice"),
+                    Sort.Order.asc("title")
+            );
+            case PRICE_DESC -> Sort.by(
+                    Sort.Order.desc("unitPrice"),
+                    Sort.Order.asc("title")
+            );
         };
     }
 

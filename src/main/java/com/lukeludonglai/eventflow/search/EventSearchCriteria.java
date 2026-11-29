@@ -17,7 +17,7 @@ public record EventSearchCriteria (
         if (maxPrice != null && maxPrice.compareTo(BigDecimal.ZERO) < 0){
             throw new IllegalArgumentException("Price must not be negative");
         }
-        if ( from != null && to != null && from().isAfter(to)){
+        if ( from != null && to != null && from.isAfter(to)){
             throw new IllegalArgumentException("\"from\" date must not be \"after\" date");
         }
     }

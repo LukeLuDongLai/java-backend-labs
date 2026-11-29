@@ -17,7 +17,7 @@ public class Booking {
 
     @Version
     @Column(nullable = false)
-    private long version;
+    private Long version;
 
     @ManyToOne(
             fetch = FetchType.LAZY,
@@ -136,7 +136,7 @@ public class Booking {
         return createdAt;
     }
 
-    public long getVersion() {
+    public Long getVersion() {
         return version;
     }
 
