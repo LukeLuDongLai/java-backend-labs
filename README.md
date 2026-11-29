@@ -157,4 +157,4 @@ Database credentials are not committed to Git.
 
 ## Status
 
-🚧 M4 - Spring Core in progress
+🚧 M5 - Spring REST API in progress
