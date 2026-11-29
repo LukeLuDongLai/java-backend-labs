@@ -19,11 +19,27 @@ Main features:
 
 ## Current Milestone
 
-### M4 - Spring Core 🚧
+### M4 - Spring Boot + Spring Data JPA ✅
 
-Moving application wiring and transaction management to Spring.
+Migrated EventFlow from manually configured Hibernate/JPA to a Spring Boot application with Spring-managed services, repositories, and transactions.
+
+The application is now prepared for REST API development in M5.
 
 ## Completed Milestones
+
+### M4 - Spring Boot + Spring Data JPA ✅
+
+- Spring Boot application configuration
+- Spring-managed dependency injection
+- Spring Data JPA repositories
+- Declarative transaction management
+- JPA Specifications for dynamic search
+- Database-level filtering and sorting
+- Booking transaction and rollback tests
+- Optimistic locking and concurrency tests
+- PostgreSQL-backed integration tests
+
+Tag: `v0.4.0`
 
 ### M3 - Hibernate / JPA ✅
 
