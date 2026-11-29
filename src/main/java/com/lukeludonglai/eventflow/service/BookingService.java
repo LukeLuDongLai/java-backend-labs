@@ -1,20 +1,19 @@
 package com.lukeludonglai.eventflow.service;
 
 import com.lukeludonglai.eventflow.domain.*;
-import com.lukeludonglai.eventflow.exception.BookingAlreadyCancelledException;
 import com.lukeludonglai.eventflow.exception.BookingNotFoundException;
 import com.lukeludonglai.eventflow.exception.EventNotBookableException;
 import com.lukeludonglai.eventflow.exception.EventNotFoundException;
-import com.lukeludonglai.eventflow.persistence.BookingPersistence;
 import com.lukeludonglai.eventflow.pricing.*;
-import com.lukeludonglai.eventflow.repository.*;
+import com.lukeludonglai.eventflow.repository.EventRepository;
+import com.lukeludonglai.eventflow.repository.BookingRepository;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
@@ -22,22 +21,20 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final PricingPolicy pricingPolicy;
     private final Clock clock;
-    private final BookingPersistence bookingPersistence;
 
     public BookingService(
             EventRepository eventRepository,
             BookingRepository bookingRepository,
             PricingPolicy pricingPolicy,
-            Clock clock,
-            BookingPersistence bookingPersistence
+            Clock clock
     ){
         this.eventRepository = eventRepository;
         this.bookingRepository = bookingRepository;
         this.pricingPolicy = pricingPolicy;
         this.clock = clock;
-        this.bookingPersistence = bookingPersistence;
     }
 
+    @Transactional
     public Booking createBooking(
             UUID eventId,
             String customerEmail,
@@ -70,11 +67,10 @@ public class BookingService {
 
         Booking booking = new Booking(event, customerEmail, quantity, quote.finalTotal());
 
-        bookingPersistence.saveCreatedBooking(event, booking);
-
-        return booking;
+        return bookingRepository.save(booking);
     }
 
+    @Transactional
     public Booking cancelBooking(UUID bookingId){
         if (bookingId == null) {
             throw new IllegalArgumentException(
@@ -87,8 +83,6 @@ public class BookingService {
 
         booking.cancel();
         event.releaseTickets(booking.getQuantity());
-
-        bookingPersistence.saveCancelledBooking(event, booking);
 
         return booking;
     }

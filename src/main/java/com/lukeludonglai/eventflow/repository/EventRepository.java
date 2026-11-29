@@ -1,14 +1,12 @@
 package com.lukeludonglai.eventflow.repository;
 
 import com.lukeludonglai.eventflow.domain.Event;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-public interface EventRepository {
-    Optional<Event> findById(UUID id);
-    List<Event> findAll();
-    Event save(Event event);
-
+public interface EventRepository
+        extends JpaRepository<Event, UUID>,
+        JpaSpecificationExecutor<Event> {
 }
